@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#fcf7f1" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Для тебя" />
+  <meta name="format-detection" content="telephone=no" />
+  <title>Кое-что важное для тебя</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-theme="warm">
+  <!-- Ambient floating particles & celebratory bursts -->
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+  <div class="paper-grain" aria-hidden="true"></div>
+  <div class="ambient-glow" id="ambient-glow" aria-hidden="true"></div>
+
+  <!-- Minimal top bar -->
+  <header class="top-bar">
+    <div class="top-bar__spacer" aria-hidden="true"></div>
+    <nav class="step-dots" id="step-dots" aria-label="Этапы открытки">
+      <button class="step-dot is-active" data-step="0" aria-label="Шаг 1: Конверт" title="Конверт"></button>
+      <button class="step-dot" data-step="1" aria-label="Шаг 2: Скретч-карта" title="Секретный билетик" disabled></button>
+      <button class="step-dot" data-step="2" aria-label="Шаг 3: Созвездие" title="Созвездие" disabled></button>
+      <button class="step-dot" data-step="3" aria-label="Шаг 4: Тепло сердца" title="Сердце" disabled></button>
+      <button class="step-dot" data-step="4" aria-label="Шаг 5: Письмо и купоны" title="Письмо" disabled></button>
+    </nav>
+    <button class="sound-toggle" id="sound-toggle" type="button" aria-label="Включить или выключить звук" aria-pressed="true" title="Звук">
+      <svg class="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+      </svg>
+      <svg class="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+        <line x1="23" y1="9" x2="17" y2="15"></line>
+        <line x1="17" y1="9" x2="23" y2="15"></line>
+      </svg>
+    </button>
+  </header>
+
+  <main class="stage">
+    <!-- =========================================================
+         SCENE 1: PULL CARD OUT OF ENVELOPE
+         ========================================================= -->
+    <section class="scene is-active" id="scene-0" data-theme="warm" aria-label="Конверт">
+      <div class="scene__inner">
+        <div class="scene__header" id="envelope-header">
+          <p class="eyebrow" id="env-eyebrow"></p>
+          <h1 class="display-title" id="env-title"></h1>
+        </div>
+
+        <div class="envelope-stage" id="envelope-stage">
+          <div class="envelope" id="envelope">
+            <div class="envelope__back"></div>
+
+            <!-- Pullable letter card -->
+            <div class="envelope__card" id="envelope-card" role="button" tabindex="0" aria-label="Потяни карточку вверх, чтобы открыть конверт">
+              <div class="pull-tab" id="pull-tab">
+                <span class="pull-tab__arrow" aria-hidden="true">↑</span>
+                <span class="pull-tab__text" id="env-hint">Потяни вверх</span>
+              </div>
+              <div class="envelope__card-body">
+                <span class="mini-badge" id="env-badge"></span>
+                <h2 class="card-serif-title" id="env-revealed-title"></h2>
+                <p class="card-body-text" id="env-revealed-text"></p>
+                <div class="card-actions">
+                  <button class="btn-primary" id="btn-to-scratch" type="button">
+                    <span id="env-btn-text">Начать путешествие</span>
+                    <span class="btn-arrow" aria-hidden="true">→</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Front folded flaps -->
+            <div class="envelope__pocket" aria-hidden="true">
+              <svg viewBox="0 0 340 220" preserveAspectRatio="none">
+                <polygon points="0,0 170,124 0,220" class="pocket-left"></polygon>
+                <polygon points="340,0 170,124 340,220" class="pocket-right"></polygon>
+                <polygon points="0,220 170,104 340,220" class="pocket-bottom"></polygon>
+              </svg>
+              <span class="envelope__stamp" id="env-stamp"></span>
+            </div>
+
+            <!-- Top flap & wax seal -->
+            <div class="envelope__flap" id="envelope-flap" aria-hidden="true">
+              <svg viewBox="0 0 340 130" preserveAspectRatio="none">
+                <polygon points="0,0 340,0 170,122" class="flap-shape"></polygon>
+              </svg>
+              <div class="wax-seal" id="wax-seal">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <p class="gesture-caption" id="env-gesture-caption">
+            <span class="gesture-dot"></span>
+            Захвати и потяни карточку вверх
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCENE 2: SCRATCH-OFF SECRET TICKET
+         ========================================================= -->
+    <section class="scene" id="scene-1" data-theme="warm" aria-label="Секретный билетик">
+      <div class="scene__inner">
+        <div class="scene__header">
+          <p class="eyebrow" id="scratch-eyebrow"></p>
+          <h2 class="display-title" id="scratch-title"></h2>
+          <p class="scene__subtitle" id="scratch-subtitle"></p>
+        </div>
+
+        <div class="ticket-wrap">
+          <div class="ticket" id="scratch-ticket">
+            <div class="ticket__notch ticket__notch--left" aria-hidden="true"></div>
+            <div class="ticket__notch ticket__notch--right" aria-hidden="true"></div>
+
+            <div class="ticket__frame">
+              <div class="ticket__secret">
+                <div class="ticket__emblem" aria-hidden="true">♥</div>
+                <span class="mini-badge" id="scratch-badge"></span>
+                <h3 class="ticket__headline" id="scratch-headline"></h3>
+                <p class="ticket__text" id="scratch-text"></p>
+              </div>
+              <canvas id="scratch-canvas" class="ticket__canvas" aria-label="Защитный слой, который нужно стереть"></canvas>
+            </div>
+          </div>
+
+          <div class="scratch-meter" id="scratch-meter">
+            <div class="scratch-meter__track">
+              <div class="scratch-meter__fill" id="scratch-progress-fill"></div>
+            </div>
+            <span class="scratch-meter__label" id="scratch-progress-label">Сотри золотой слой</span>
+          </div>
+        </div>
+
+        <div class="scene__footer is-hidden" id="scratch-footer">
+          <button class="btn-primary" id="btn-to-constellation" type="button">
+            <span id="scratch-btn-text">Идём дальше</span>
+            <span class="btn-arrow" aria-hidden="true">→</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCENE 3: LIGHT UP THE CONSTELLATION
+         ========================================================= -->
+    <section class="scene" id="scene-2" data-theme="night" aria-label="Созвездие причин">
+      <div class="scene__inner scene__inner--constellation">
+        <div class="scene__header">
+          <p class="eyebrow" id="const-eyebrow"></p>
+          <h2 class="display-title" id="const-title"></h2>
+          <p class="scene__subtitle" id="const-subtitle"></p>
+        </div>
+
+        <div class="constellation-sky" id="constellation-sky">
+          <svg class="constellation-lines" id="constellation-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <div class="constellation-nodes" id="constellation-nodes"></div>
+          <div class="constellation-counter" id="constellation-counter">0 / 7</div>
+        </div>
+
+        <div class="reason-card" id="reason-card" aria-live="polite">
+          <p class="reason-card__label" id="reason-label">Коснись любого огонька</p>
+          <p class="reason-card__text" id="reason-text">Каждая звёздочка хранит маленькое признание.</p>
+        </div>
+
+        <div class="scene__footer is-hidden" id="const-footer">
+          <button class="btn-primary btn-primary--glow" id="btn-to-heartbeat" type="button">
+            <span id="const-btn-text">Дальше</span>
+            <span class="btn-arrow" aria-hidden="true">→</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCENE 4: PRESS & HOLD TO FILL THE HEART
+         ========================================================= -->
+    <section class="scene" id="scene-3" data-theme="night" aria-label="Наполнить сердце теплом">
+      <div class="scene__inner">
+        <div class="scene__header">
+          <p class="eyebrow" id="heart-eyebrow"></p>
+          <h2 class="display-title" id="heart-title"></h2>
+          <p class="scene__subtitle" id="heart-subtitle"></p>
+        </div>
+
+        <div class="heartbeat-stage">
+          <div class="heart-aura" id="heart-aura" aria-hidden="true"></div>
+
+          <button class="heart-hold-btn" id="heart-hold-btn" type="button" aria-label="Удерживай сердце, чтобы наполнить его теплом">
+            <svg class="heart-ring" viewBox="0 0 220 220" aria-hidden="true">
+              <defs>
+                <linearGradient id="ringFillGrad" x1="0" y1="1" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#e86a82" />
+                  <stop offset="55%" stop-color="#f28ca0" />
+                  <stop offset="100%" stop-color="#ffd599" />
+                </linearGradient>
+              </defs>
+              <circle class="heart-ring__bg" cx="110" cy="110" r="96"></circle>
+              <circle class="heart-ring__progress" id="heart-ring-progress" cx="110" cy="110" r="96"></circle>
+            </svg>
+            <div class="heart-core" id="heart-core">
+              <svg class="heart-core__svg" viewBox="0 0 24 24" aria-hidden="true">
+                <defs>
+                  <linearGradient id="heartFillGrad" x1="0" y1="1" x2="0" y2="0">
+                    <stop offset="0%" stop-color="#e86a82" />
+                    <stop offset="55%" stop-color="#f28ca0" />
+                    <stop offset="100%" stop-color="#ffd599" />
+                  </linearGradient>
+                </defs>
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="url(#heartFillGrad)"/>
+              </svg>
+            </div>
+            <span class="heart-percent" id="heart-percent">0%</span>
+          </button>
+
+          <p class="heart-status" id="heart-status">Нажми и удерживай</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCENE 5: FINAL LETTER + PULLABLE COUPON DECK
+         ========================================================= -->
+    <section class="scene" id="scene-4" data-theme="warm" aria-label="Письмо и купоны">
+      <div class="scene__inner scene__inner--scroll">
+        <article class="letter-paper">
+          <div class="letter-paper__seal" aria-hidden="true">♥</div>
+          <p class="eyebrow eyebrow--center" id="letter-eyebrow"></p>
+          <h2 class="letter-greeting" id="letter-greeting"></h2>
+          <div class="letter-paragraphs" id="letter-paragraphs"></div>
+          <p class="letter-signature" id="letter-signature"></p>
+        </article>
+
+        <section class="coupons-section" aria-label="Купоны на желания">
+          <div class="coupons-header">
+            <h3 class="coupons-title" id="coupons-title"></h3>
+            <p class="coupons-subtitle" id="coupons-subtitle"></p>
+          </div>
+
+          <div class="coupon-deck" id="coupon-deck"></div>
+
+          <div class="coupon-controls">
+            <button class="btn-secondary" id="btn-stamp-coupon" type="button">
+              Забрать этот ♥
+            </button>
+            <button class="btn-primary btn-primary--compact" id="btn-next-coupon" type="button">
+              Вытянуть ещё →
+            </button>
+          </div>
+          <p class="coupon-counter" id="coupon-counter"></p>
+        </section>
+
+        <div class="final-footer">
+          <button class="btn-ghost" id="btn-replay" type="button"></button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
